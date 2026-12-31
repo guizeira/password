@@ -515,3 +515,14 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
   .toggles { grid-template-columns: minmax(0, 1fr); }
   .toggle { padding: 10px 12px; }
 }
+
+/* iPhone SE 1st gen / very narrow: stack password + actions so the field is readable */
+@media (max-width: 380px) {
+  .output-row {
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .output-actions { width: 100%; }
+  .output-actions .btn--primary { flex: 1; }
+}
