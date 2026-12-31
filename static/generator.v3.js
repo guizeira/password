@@ -26,14 +26,17 @@
     exclude: document.getElementById("opt-exclude")
   };
 
+  // A password generator must only ever use a CSPRNG. If the browser is so old
+  // that crypto.getRandomValues is missing, we refuse to generate — a silent
+  // fallback to Math.random would hand out predictable passwords.
   function rand(max) {
-    if (window.crypto && window.crypto.getRandomValues) {
-      var limit = Math.floor(0xFFFFFFFF / max) * max;
-      var buf = new Uint32Array(1);
-      do { window.crypto.getRandomValues(buf); } while (buf[0] >= limit);
-      return buf[0] % max;
+    if (!window.crypto || !window.crypto.getRandomValues) {
+      throw new Error("This browser lacks crypto.getRandomValues and cannot generate secure passwords.");
     }
-    return Math.floor(Math.random() * max);
+    var limit = Math.floor(0xFFFFFFFF / max) * max;
+    var buf = new Uint32Array(1);
+    do { window.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return buf[0] % max;
   }
 
   function pickOne(set) { return set.charAt(rand(set.length)); }
