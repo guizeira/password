@@ -1,0 +1,37 @@
+# password.gfonseca.site — gerador de senhas client-side atrás do Traefik da vps-edge.
+# Build local; rede anexa como external.
+name: password
+
+services:
+  password:
+    build:
+      context: .
+    image: prod-password
+    container_name: password
+    restart: always
+    mem_limit: 64m
+    cpus: 0.25
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=prod_app_network"
+      - "traefik.http.routers.password.rule=Host(`password.${DOMAIN}`)"
+      - "traefik.http.routers.password.entrypoints=websecure"
+      - "traefik.http.routers.password.tls=true"
+      - "traefik.http.routers.password.tls.certresolver=le"
+      - "traefik.http.services.password.loadbalancer.server.port=80"
+      - "traefik.http.services.password.loadbalancer.passHostHeader=true"
+
+    networks:
+      prod_app_network:
+        ipv4_address: 172.25.0.160
+
+networks:
+  prod_app_network:
+    external: true
