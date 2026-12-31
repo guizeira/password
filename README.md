@@ -8,6 +8,9 @@ Random, high-entropy passwords that never leave your machine — generated with 
 
 [**Open password.gfonseca.site**](https://password.gfonseca.site)
 
+[![CI](https://github.com/guizeira/password/actions/workflows/ci.yml/badge.svg)](https://github.com/guizeira/password/actions/workflows/ci.yml)
+[![Security](https://github.com/guizeira/password/actions/workflows/security.yml/badge.svg)](https://github.com/guizeira/password/actions/workflows/security.yml)
+
 </div>
 
 ## Why
