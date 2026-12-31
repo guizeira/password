@@ -105,8 +105,10 @@
 
   function generate() {
     var pw = build();
-    fld.value = pw;
+    fld.textContent = pw;
     updateStrength(pw);
+    // Resetar estado do botão copiar se tinha acabado de mostrar "Copiado"
+    copyBtn.classList.remove("is-copied");
   }
 
   var toastTimer;
@@ -117,23 +119,43 @@
     toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1800);
   }
 
+  var copyResetTimer;
+  function markCopied() {
+    showToast("Senha copiada");
+    copyBtn.classList.add("is-copied");
+    clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(function () {
+      copyBtn.classList.remove("is-copied");
+    }, 1600);
+  }
+
+  function selectField() {
+    var range = document.createRange();
+    range.selectNodeContents(fld);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
   function copyToClipboard() {
-    var text = fld.value;
+    var text = fld.textContent;
     if (!text) return;
-    var ok = function () { showToast("Senha copiada"); };
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(ok).catch(fallback);
+      navigator.clipboard.writeText(text).then(markCopied).catch(fallback);
     } else {
       fallback();
     }
     function fallback() {
-      fld.select();
+      selectField();
       try {
-        if (document.execCommand("copy")) ok();
+        if (document.execCommand("copy")) markCopied();
       } catch (_) {}
       window.getSelection().removeAllRanges();
     }
   }
+
+  // Click no campo: seleciona tudo (padrão de input readonly, útil pra copiar manual)
+  fld.addEventListener("click", selectField);
 
   lengthInput.addEventListener("input", function () {
     lengthValue.textContent = lengthInput.value;

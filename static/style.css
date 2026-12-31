@@ -213,19 +213,24 @@ main {
 .output-field {
   flex: 1;
   min-width: 0;
+  margin: 0;
   padding: 10px 2px;
   background: transparent;
   border: 0;
   outline: 0;
   font: 600 20px/1.3 var(--mono);
   color: var(--text);
-  overflow-x: auto;
-  white-space: nowrap;
-  text-overflow: clip;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+  cursor: text;
+  user-select: all;
+  -webkit-user-select: all;
+  max-height: 7.5em;
+  overflow-y: auto;
 }
-.output-field::-webkit-scrollbar { height: 6px; }
-.output-field::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+.output-field:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .output-actions { display: flex; align-items: center; gap: 6px; }
 
@@ -516,13 +521,58 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var
   .toggle { padding: 10px 12px; }
 }
 
-/* iPhone SE 1st gen / very narrow: stack password + actions so the field is readable */
-@media (max-width: 380px) {
+/* Mobile: senha ganha linha própria, botões full-width embaixo */
+@media (max-width: 720px) {
   .output-row {
     flex-direction: column;
-    gap: 8px;
-    padding: 8px 10px;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px;
   }
-  .output-actions { width: 100%; }
-  .output-actions .btn--primary { flex: 1; }
+  .output-field {
+    font-size: 17px;
+    padding: 2px 2px;
+    max-height: 9em;
+  }
+  .output-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .output-actions .btn {
+    min-height: 46px;
+    padding-inline: 14px;
+  }
+  .output-actions .btn--primary {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    box-shadow: 0 6px 16px rgba(124, 58, 237, .32);
+  }
+  .output-actions .btn--primary .icon { width: 18px; height: 18px; }
+  .output-actions .btn--ghost {
+    aspect-ratio: 1;
+    flex: 0 0 46px;
+  }
+}
+
+/* Botão Copiar: feedback visual quando acabou de copiar */
+#copy { position: relative; overflow: hidden; }
+#copy .icon-check { display: none; }
+#copy.is-copied { background: var(--ok); border-color: var(--ok); color: #fff; }
+#copy.is-copied .icon-copy { display: none; }
+#copy.is-copied .icon-check { display: inline-block; }
+#copy.is-copied .btn-label::after { content: "Copiado!"; }
+#copy.is-copied .btn-label { font-size: 0; line-height: 0; }
+#copy.is-copied .btn-label::after { font-size: var(--_btn-fs, 14px); line-height: 1; }
+@media (max-width: 720px) {
+  #copy.is-copied .btn-label::after { font-size: 15px; }
+}
+#copy.is-copied .icon-check {
+  animation: checkPop .4s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes checkPop {
+  0% { transform: scale(.5); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
 }
